@@ -587,11 +587,28 @@
       }
     });
 
-    // Open Admin
-    ["#openAdminBtn", "#mobileOpenAdminBtn", "#footerAdminBtn", "#draftOpenAdminBtn"].forEach((sel) => {
-      const el = $(sel);
-      if (el) el.addEventListener("click", () => openAdmin("games"));
-    });
+    // Open Admin (only visible inside draft banner; hidden triggers below)
+    const draftOpenBtn = $("#draftOpenAdminBtn");
+    if (draftOpenBtn) draftOpenBtn.addEventListener("click", () => openAdmin("games"));
+
+    // Hidden trigger 1: Tap/click footer logo 5 times quickly
+    const footerLogo = $(".footer__logo");
+    if (footerLogo) {
+      let tapCount = 0;
+      let tapTimer = null;
+      footerLogo.addEventListener("click", () => {
+        tapCount += 1;
+        clearTimeout(tapTimer);
+        if (tapCount >= 5) {
+          tapCount = 0;
+          openAdmin("games");
+        } else {
+          tapTimer = setTimeout(() => {
+            tapCount = 0;
+          }, 1500);
+        }
+      });
+    }
 
     // Discard draft
     $("#draftDiscardBtn").addEventListener("click", () => {
@@ -642,6 +659,10 @@
       if (e.key === "Escape") {
         if (!$("#gameModal").hidden) closeModal("gameModal");
         else if (!$("#adminModal").hidden) closeModal("adminModal");
+      } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "m") {
+        e.preventDefault();
+        if ($("#adminModal").hidden) openAdmin("games");
+        else closeModal("adminModal");
       }
     });
 
@@ -837,6 +858,12 @@
       }
 
       renderAll();
+
+      // Hidden trigger 2: URL ?admin or #admin
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("admin") || window.location.hash === "#admin") {
+        openAdmin("games");
+      }
     } catch (err) {
       console.error(err);
       $("#liveGamesGrid").innerHTML = `<div class="empty-state">포트폴리오 데이터를 불러오지 못했습니다.</div>`;
