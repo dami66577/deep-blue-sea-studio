@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>검푸른바다 | DEEP BLUE SEA STUDIO</title>
+  <meta name="description" content="인디 게임 스튜디오 검푸른바다(Deep Blue Sea Studio) 공식 포트폴리오. 서비스 중인 웹게임과 제작 중인 게임 프로젝트를 소개합니다." />
+  <meta property="og:title" content="검푸른바다 | DEEP BLUE SEA STUDIO" />
+  <meta property="og:description" content="깊은 상상에서 건져 올린 세계를 만듭니다. 검푸른바다의 웹게임과 개발 중인 프로젝트." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/logo/00_logo_original_white.png" />
+
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/logo/favicon_32.png" />
+  <link rel="icon" type="image/png" sizes="128x128" href="assets/logo/favicon_128.png" />
+  <link rel="apple-touch-icon" href="assets/logo/favicon_256.png" />
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Gowun+Batang:wght@400;700&display=swap" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Draft Preview Banner (shown only when unsaved local edits exist) -->
+  <div id="draftBanner" class="draft-banner" hidden>
+    <div class="container draft-banner__inner">
+      <span class="draft-banner__text">미리보기 모드 · 브라우저에 임시 수정사항이 적용되어 있습니다.</span>
+      <div class="draft-banner__actions">
+        <button type="button" id="draftOpenAdminBtn" class="btn btn--ghost-light btn--sm">관리 열기</button>
+        <button type="button" id="draftDiscardBtn" class="btn btn--outline-light btn--sm">원본으로 복원</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header__inner">
+      <a href="#top" class="brand" aria-label="검푸른바다 홈으로 이동">
+        <img src="assets/logo/03_logo_horizontal_transparent.png" alt="검푸른바다 DEEP BLUE SEA STUDIO" class="brand__logo" />
+      </a>
+
+      <nav class="nav" aria-label="주요 메뉴">
+        <a href="#live-games" class="nav__link">웹게임</a>
+        <a href="#dev-games" class="nav__link">제작 중</a>
+        <a href="#about" class="nav__link">스튜디오</a>
+        <button type="button" id="openAdminBtn" class="nav__admin-btn" aria-label="포트폴리오 관리 열기">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+          </svg>
+          <span>관리</span>
+        </button>
+      </nav>
+
+      <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="메뉴 열기" aria-expanded="false">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+    <div id="mobileNav" class="mobile-nav" hidden>
+      <a href="#live-games" class="mobile-nav__link">서비스 중인 웹게임</a>
+      <a href="#dev-games" class="mobile-nav__link">제작 중인 게임</a>
+      <a href="#about" class="mobile-nav__link">스튜디오 소개</a>
+      <button type="button" id="mobileOpenAdminBtn" class="mobile-nav__admin">포트폴리오 관리</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero__inner">
+        <div class="hero__emblem-wrap">
+          <img src="assets/logo/01_logo_original_transparent.png" alt="검푸른바다 스튜디오 심볼" class="hero__emblem" />
+        </div>
+
+        <h1 id="heroHeadline" class="hero__headline">깊은 상상에서 건져 올린 세계를 만듭니다.</h1>
+        <p id="heroSubheadline" class="hero__subheadline"></p>
+
+        <div class="hero__actions">
+          <a href="#live-games" class="btn btn--primary">웹게임 둘러보기</a>
+          <a href="#dev-games" class="btn btn--secondary">제작 중인 프로젝트</a>
+        </div>
+
+        <div class="star-divider" aria-hidden="true">
+          <span class="star-divider__line"></span>
+          <svg class="star-divider__star" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1L14.2 9.8L23 12L14.2 14.2L12 23L9.8 14.2L1 12L9.8 9.8L12 1Z" />
+          </svg>
+          <span class="star-divider__line"></span>
+        </div>
+
+        <dl class="hero__metrics" aria-label="포트폴리오 요약">
+          <div class="metric">
+            <dt class="metric__label">서비스 중인 웹게임</dt>
+            <dd id="metricLiveCount" class="metric__value">0</dd>
+          </div>
+          <div class="metric">
+            <dt class="metric__label">제작 중인 게임</dt>
+            <dd id="metricDevCount" class="metric__value">0</dd>
+          </div>
+          <div class="metric">
+            <dt class="metric__label">스튜디오</dt>
+            <dd id="metricStudioEn" class="metric__value metric__value--serif">Deep Blue Sea</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Live Web Games -->
+    <section id="live-games" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header__left">
+            <p class="section-eyebrow">LIVE WEB GAMES</p>
+            <h2 class="section-title">서비스 중인 웹게임</h2>
+          </div>
+          <p class="section-desc">설치 없이 브라우저에서 바로 플레이할 수 있는 작품들입니다.</p>
+        </div>
+
+        <div id="liveGamesGrid" class="games-grid"></div>
+      </div>
+    </section>
+
+    <!-- In-Development Games -->
+    <section id="dev-games" class="section section--tinted">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header__left">
+            <p class="section-eyebrow">IN DEVELOPMENT</p>
+            <h2 class="section-title">제작 중인 게임</h2>
+          </div>
+          <p class="section-desc">현재 항해 중이며 출시를 향해 다듬고 있는 프로젝트입니다.</p>
+        </div>
+
+        <div id="devGamesGrid" class="games-grid"></div>
+      </div>
+    </section>
+
+    <!-- Studio About -->
+    <section id="about" class="section">
+      <div class="container">
+        <div class="about-grid">
+          <div class="about-brand">
+            <p class="section-eyebrow">STUDIO</p>
+            <h2 id="aboutTitle" class="about-title">작지만 오래 남는 세계관을 설계합니다</h2>
+            <p id="aboutBody" class="about-body"></p>
+          </div>
+
+          <div class="about-meta">
+            <div class="meta-card">
+              <div class="meta-card__header">
+                <img src="assets/logo/02_symbol_transparent.png" alt="" class="meta-card__symbol" aria-hidden="true" />
+                <div>
+                  <div id="studioNameCard" class="meta-card__name">검푸른바다</div>
+                  <div id="studioEnCard" class="meta-card__en">DEEP BLUE SEA STUDIO</div>
+                </div>
+              </div>
+              <dl id="studioInfoList" class="info-list"></dl>
+              <div id="studioLinks" class="studio-links"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <img src="assets/logo/05_logo_navy_transparent.png" alt="검푸른바다" class="footer__logo" />
+        <p id="footerBusinessLine" class="footer__meta"></p>
+        <p id="footerCopyright" class="footer__copy"></p>
+      </div>
+
+      <div class="footer__actions">
+        <a href="#top" class="footer__link">맨 위로 ↑</a>
+        <button type="button" id="footerAdminBtn" class="footer__link footer__link--btn">사이트 관리</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Game Detail Modal -->
+  <div id="gameModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal__backdrop" data-close-modal="gameModal"></div>
+    <div class="modal__panel">
+      <button type="button" class="modal__close" data-close-modal="gameModal" aria-label="닫기">✕</button>
+      <div class="modal__cover-wrap">
+        <img id="modalCover" src="" alt="" class="modal__cover" />
+        <span id="modalStatus" class="status-badge"></span>
+      </div>
+      <div class="modal__body">
+        <div class="modal__meta-row">
+          <span id="modalCategory" class="modal__category"></span>
+          <span id="modalPlatform" class="modal__platform"></span>
+          <span id="modalYear" class="modal__year"></span>
+        </div>
+        <h3 id="modalTitle" class="modal__title"></h3>
+        <p id="modalSubtitle" class="modal__subtitle"></p>
+        <p id="modalDescription" class="modal__description"></p>
+
+        <div id="modalProgressWrap" class="modal__progress" hidden>
+          <div class="progress-head">
+            <span>개발 진행도</span>
+            <strong id="modalProgressText">0%</strong>
+          </div>
+          <div class="progress-bar"><div id="modalProgressFill" class="progress-bar__fill"></div></div>
+        </div>
+
+        <div id="modalHighlightsWrap" class="modal__highlights" hidden>
+          <h4 class="modal__subhead">주요 특징</h4>
+          <ul id="modalHighlights" class="highlight-list"></ul>
+        </div>
+
+        <div id="modalTags" class="tag-list"></div>
+
+        <div id="modalActions" class="modal__actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Studio Admin Drawer -->
+  <div id="adminModal" class="drawer" role="dialog" aria-modal="true" aria-labelledby="adminTitle" hidden>
+    <div class="drawer__backdrop" data-close-modal="adminModal"></div>
+    <div class="drawer__panel">
+      <div class="drawer__header">
+        <div>
+          <p class="drawer__eyebrow">STUDIO MANAGER</p>
+          <h2 id="adminTitle" class="drawer__title">포트폴리오 직접 관리</h2>
+        </div>
+        <button type="button" class="modal__close modal__close--static" data-close-modal="adminModal" aria-label="관리 창 닫기">✕</button>
+      </div>
+
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab is-active" data-admin-tab="games" role="tab" aria-selected="true">게임 목록</button>
+        <button type="button" class="admin-tab" data-admin-tab="studio" role="tab" aria-selected="false">스튜디오 정보</button>
+        <button type="button" class="admin-tab" data-admin-tab="publish" role="tab" aria-selected="false">저장 · 발행</button>
+      </div>
+
+      <div class="drawer__content">
+        <!-- Tab 1: Games -->
+        <div id="tabGames" class="admin-pane">
+          <div class="admin-pane__top">
+            <p class="admin-hint">게임을 추가·수정·삭제하면 페이지에 즉시 미리보기로 반영됩니다.</p>
+            <button type="button" id="addGameBtn" class="btn btn--primary btn--sm">+ 새 게임 추가</button>
+          </div>
+
+          <div id="adminGamesList" class="admin-game-list"></div>
+
+          <!-- Game Editor Form -->
+          <form id="gameForm" class="admin-form" hidden>
+            <div class="admin-form__head">
+              <h3 id="gameFormTitle">게임 편집</h3>
+              <button type="button" id="cancelGameFormBtn" class="btn btn--secondary btn--sm">목록으로</button>
+            </div>
+
+            <div class="form-grid">
+              <label class="field">
+                <span>분류 *</span>
+                <select name="category" required>
+                  <option value="live">서비스 중인 웹게임</option>
+                  <option value="dev">제작 중인 게임</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>상태 배지 *</span>
+                <input type="text" name="status" placeholder="예: 서비스 중 / 오픈 베타 / 개발 중" required />
+              </label>
+
+              <label class="field field--full">
+                <span>게임 제목 *</span>
+                <input type="text" name="title" placeholder="예: 소천세계 (小千世界)" required />
+              </label>
+
+              <label class="field field--full">
+                <span>한 줄 부제</span>
+                <input type="text" name="subtitle" placeholder="예: 선협 세계를 걷는 생활 웹게임" />
+              </label>
+
+              <label class="field">
+                <span>플랫폼</span>
+                <input type="text" name="platform" placeholder="예: Web · Mobile Web" />
+              </label>
+
+              <label class="field">
+                <span>연도 / 출시 시기</span>
+                <input type="text" name="year" placeholder="예: 2026 또는 2026 하반기 예정" />
+              </label>
+
+              <label class="field field--full" id="progressFieldWrap">
+                <span>개발 진행도 (<output id="progressOutput">50</output>%) — 제작 중인 게임에 표시</span>
+                <input type="range" name="progress" min="0" max="100" step="5" value="50" />
+              </label>
+
+              <label class="field field--full">
+                <span>태그 (쉼표로 구분)</span>
+                <input type="text" name="tags" placeholder="예: 웹게임, 타이쿤, 시뮬레이션" />
+              </label>
+
+              <label class="field field--full">
+                <span>카드 요약 설명 *</span>
+                <textarea name="summary" rows="2" placeholder="카드에 표시될 1~2줄 소개" required></textarea>
+              </label>
+
+              <label class="field field--full">
+                <span>상세 설명 (모달 표시)</span>
+                <textarea name="description" rows="4" placeholder="자세히 보기를 눌렀을 때 보여줄 상세 설명"></textarea>
+              </label>
+
+              <label class="field field--full">
+                <span>주요 특징 (한 줄에 하나씩)</span>
+                <textarea name="highlights" rows="3" placeholder="특징 1&#10;특징 2&#10;특징 3"></textarea>
+              </label>
+
+              <label class="field field--full">
+                <span>대표 이미지 경로 또는 URL</span>
+                <input type="text" name="cover" placeholder="assets/covers/my-game.jpg 또는 https://..." />
+              </label>
+
+              <div class="field field--full">
+                <span>또는 이미지 파일 직접 첨부 (GitHub 발행 시 자동 업로드)</span>
+                <input type="file" id="coverFileInput" accept="image/*" class="file-input" />
+                <div id="coverPreviewWrap" class="cover-preview" hidden>
+                  <img id="coverPreviewImg" src="" alt="커버 미리보기" />
+                </div>
+              </div>
+
+              <label class="field field--full">
+                <span>플레이 링크 (URL) — 입력 시 '플레이하기' 버튼 활성화</span>
+                <input type="url" name="playUrl" placeholder="https://..." />
+              </label>
+
+              <label class="field">
+                <span>보조 버튼 이름</span>
+                <input type="text" name="secondaryLabel" placeholder="예: 개발 기록 / GitHub" />
+              </label>
+
+              <label class="field">
+                <span>보조 버튼 링크 (URL)</span>
+                <input type="url" name="secondaryUrl" placeholder="https://..." />
+              </label>
+            </div>
+
+            <div class="admin-form__footer">
+              <button type="button" id="deleteGameBtn" class="btn btn--danger btn--sm" hidden>삭제</button>
+              <div class="admin-form__footer-right">
+                <button type="button" id="cancelGameFormBtn2" class="btn btn--secondary btn--sm">취소</button>
+                <button type="submit" class="btn btn--primary btn--sm">적용하기</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Tab 2: Studio Info -->
+        <div id="tabStudio" class="admin-pane" hidden>
+          <form id="studioForm" class="admin-form">
+            <div class="form-grid">
+              <label class="field">
+                <span>상호 / 스튜디오명</span>
+                <input type="text" name="name" />
+              </label>
+              <label class="field">
+                <span>영문명</span>
+                <input type="text" name="englishName" />
+              </label>
+              <label class="field field--full">
+                <span>메인 한 줄 카피</span>
+                <input type="text" name="headline" />
+              </label>
+              <label class="field field--full">
+                <span>메인 보조 설명</span>
+                <textarea name="subheadline" rows="2"></textarea>
+              </label>
+              <label class="field field--full">
+                <span>스튜디오 소개 제목</span>
+                <input type="text" name="aboutTitle" />
+              </label>
+              <label class="field field--full">
+                <span>스튜디오 소개 본문</span>
+                <textarea name="aboutBody" rows="3"></textarea>
+              </label>
+              <label class="field">
+                <span>대표자명 (선택)</span>
+                <input type="text" name="representative" placeholder="비워두면 숨김" />
+              </label>
+              <label class="field">
+                <span>사업자등록번호 (선택)</span>
+                <input type="text" name="businessNumber" placeholder="예: 000-00-00000" />
+              </label>
+              <label class="field">
+                <span>문의 이메일 (선택)</span>
+                <input type="email" name="email" placeholder="hello@example.com" />
+              </label>
+              <label class="field">
+                <span>GitHub 주소</span>
+                <input type="url" name="githubUrl" placeholder="https://github.com/dami66577" />
+              </label>
+              <label class="field">
+                <span>추가 링크 이름 (선택)</span>
+                <input type="text" name="extraLinkLabel" placeholder="예: 개발 블로그 / X" />
+              </label>
+              <label class="field">
+                <span>추가 링크 URL (선택)</span>
+                <input type="url" name="extraLinkUrl" placeholder="https://..." />
+              </label>
+            </div>
+            <div class="admin-form__footer">
+              <span></span>
+              <button type="submit" class="btn btn--primary btn--sm">스튜디오 정보 적용</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Tab 3: Publish / Export -->
+        <div id="tabPublish" class="admin-pane" hidden>
+          <div class="publish-box">
+            <h3 class="publish-box__title">방법 1 · GitHub에 원클릭 바로 발행 (추천)</h3>
+            <p class="publish-box__desc">
+              GitHub Personal Access Token(Fine-grained · <code>Contents: Read and write</code>)을 입력하면
+              <code>data/portfolio.json</code>과 첨부 이미지를 저장소에 직접 커밋하여 약 1분 내로 사이트에 반영합니다.
+            </p>
+            <div class="form-grid">
+              <label class="field">
+                <span>GitHub 소유자</span>
+                <input type="text" id="ghOwner" value="dami66577" />
+              </label>
+              <label class="field">
+                <span>저장소 이름</span>
+                <input type="text" id="ghRepo" value="deep-blue-sea-studio" />
+              </label>
+              <label class="field field--full">
+                <span>GitHub Token (본인 브라우저에만 보관, 코드에 저장되지 않음)</span>
+                <input type="password" id="ghToken" placeholder="github_pat_..." autocomplete="off" />
+              </label>
+              <label class="checkbox-field field--full">
+                <input type="checkbox" id="ghRememberToken" />
+                <span>이 브라우저에 토큰 기억하기</span>
+              </label>
+            </div>
+            <div class="publish-actions">
+              <button type="button" id="publishGithubBtn" class="btn btn--primary">GitHub에 바로 저장 &amp; 배포</button>
+            </div>
+            <p id="publishStatus" class="publish-status" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="publish-box">
+            <h3 class="publish-box__title">방법 2 · JSON 파일로 저장 (토큰 없이 수동 반영)</h3>
+            <p class="publish-box__desc">
+              아래 버튼으로 <code>portfolio.json</code>을 받거나 복사한 뒤, GitHub 저장소의 <code>data/portfolio.json</code> 파일에 붙여넣고 커밋하면 바로 반영됩니다.
+            </p>
+            <div class="publish-actions">
+              <button type="button" id="copyJsonBtn" class="btn btn--secondary btn--sm">JSON 복사</button>
+              <button type="button" id="downloadJsonBtn" class="btn btn--secondary btn--sm">portfolio.json 다운로드</button>
+              <button type="button" id="resetLiveBtn" class="btn btn--danger-outline btn--sm">임시 수정 초기화</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
