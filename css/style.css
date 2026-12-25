@@ -758,6 +758,60 @@ button {
   margin-bottom: 22px;
 }
 
+/* Official Game Rating (GRAC) Strip */
+.rating-strip {
+  margin: 0 0 18px;
+  padding: 11px 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rating-strip__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rating-strip__org {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  letter-spacing: 0.01em;
+}
+
+.rating-strip__grade {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--released-bg);
+  color: var(--released-dot);
+}
+
+.rating-strip__detail {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+
+.modal__rating {
+  margin-bottom: 22px;
+}
+
+.modal__rating .rating-strip {
+  margin-bottom: 0;
+}
+
 /* Tags */
 .tag-list {
   display: flex;

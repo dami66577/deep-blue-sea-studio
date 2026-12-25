@@ -178,6 +178,29 @@
       .join("");
   }
 
+  function hasRatingInfo(rating) {
+    return Boolean(
+      rating && (String(rating.grade || "").trim() || String(rating.number || "").trim() || String(rating.date || "").trim())
+    );
+  }
+
+  function renderRatingInnerHtml(rating) {
+    if (!hasRatingInfo(rating)) return "";
+    const grade = String(rating.grade || "").trim();
+    const number = String(rating.number || "").trim();
+    const date = String(rating.date || "").trim();
+    const detailParts = [];
+    if (number) detailParts.push(`등급분류번호 ${number}`);
+    if (date) detailParts.push(`분류일자 ${date}`);
+    return `
+      <div class="rating-strip__top">
+        <span class="rating-strip__org">게임물관리위원회 등급분류</span>
+        ${grade ? `<span class="rating-strip__grade">${escapeHtml(grade)}</span>` : ""}
+      </div>
+      ${detailParts.length ? `<div class="rating-strip__detail">${escapeHtml(detailParts.join(" · "))}</div>` : ""}
+    `;
+  }
+
   function normalizeData(data) {
     const out = clone(data || {});
     out.studio = out.studio || {};
@@ -420,6 +443,10 @@
                </div>`
             : "";
 
+        const ratingHtml = hasRatingInfo(game.rating)
+          ? `<div class="rating-strip">${renderRatingInnerHtml(game.rating)}</div>`
+          : "";
+
         const tagsHtml =
           Array.isArray(game.tags) && game.tags.length
             ? `<div class="tag-list">${game.tags
@@ -452,6 +479,7 @@
 
               ${progressHtml}
               ${seriesHtml}
+              ${ratingHtml}
               ${tagsHtml}
 
               <div class="game-card__actions">
@@ -596,6 +624,14 @@
       $("#modalHighlights").innerHTML = game.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("");
     } else {
       hlWrap.hidden = true;
+    }
+
+    const ratingWrap = $("#modalRatingWrap");
+    if (hasRatingInfo(game.rating)) {
+      ratingWrap.hidden = false;
+      $("#modalRating").innerHTML = renderRatingInnerHtml(game.rating);
+    } else {
+      ratingWrap.hidden = true;
     }
 
     const tagsEl = $("#modalTags");
@@ -781,6 +817,9 @@
     $("#tagsFieldWrap").hidden = isWebEnded;
     $("#playUrlFieldWrap").hidden = !isWebLive;
     $("#highlightsFieldWrap").hidden = isWebEnded;
+    $("#ratingGradeFieldWrap").hidden = isWebEnded;
+    $("#ratingDateFieldWrap").hidden = isWebEnded;
+    $("#ratingNumberFieldWrap").hidden = isWebEnded;
     $("#coverPathFieldWrap").hidden = isWebEnded;
     $("#coverUploadFieldWrap").hidden = isWebEnded;
 
@@ -845,6 +884,9 @@
     form.elements.seriesItems.value = formatSeriesInput(game.seriesItems || []);
     form.elements.description.value = game.description || "";
     form.elements.highlights.value = (game.highlights || []).join("\n");
+    form.elements.ratingGrade.value = (game.rating && game.rating.grade) || "";
+    form.elements.ratingNumber.value = (game.rating && game.rating.number) || "";
+    form.elements.ratingDate.value = (game.rating && game.rating.date) || "";
     form.elements.cover.value = game.cover || "";
     form.elements.playUrl.value = game.playUrl || "";
     $("#coverFileInput").value = "";
@@ -1320,6 +1362,13 @@
         links: cleanedLinks
       };
 
+      const ratingPayload = {
+        grade: f.ratingGrade.value.trim(),
+        number: f.ratingNumber.value.trim(),
+        date: f.ratingDate.value.trim()
+      };
+      const hasRating = Boolean(ratingPayload.grade || ratingPayload.number || ratingPayload.date);
+
       let payload;
       if (category === "release") {
         const relState = f.releaseState.value === "released" ? "released" : "upcoming";
@@ -1343,6 +1392,7 @@
             .map((line) => line.trim())
             .filter(Boolean)
         };
+        if (hasRating) payload.rating = ratingPayload;
       } else if (category === "web-live") {
         payload = {
           ...base,
@@ -1364,6 +1414,7 @@
             .filter(Boolean),
           playUrl: f.playUrl.value.trim()
         };
+        if (hasRating) payload.rating = ratingPayload;
       } else {
         payload = {
           ...base,
