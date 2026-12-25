@@ -1,12 +1,14 @@
 (() => {
   "use strict";
 
-  const DRAFT_KEY = "dbs_portfolio_draft_v1";
+  const DRAFT_KEY = "dbs_portfolio_draft_v2";
   const TOKEN_KEY = "dbs_github_token_v1";
 
   let liveData = null;
   let state = null;
   let editingGameId = null;
+  let releaseFilter = "all"; // "all" | "released" | "upcoming"
+  let editorLinks = [];
   // Stores pending local image uploads { [repoPath]: { base64, dataUrl } }
   const pendingUploads = new Map();
 
@@ -25,7 +27,7 @@
 
   function safeUrl(url) {
     if (!url) return "";
-    const trimmed = url.trim();
+    const trimmed = String(url).trim();
     if (/^(https?:\/\/|mailto:|\/|assets\/)/i.test(trimmed)) return trimmed;
     return "";
   }
@@ -38,6 +40,23 @@
         .replace(/^-+|-+$/g, "")
         .slice(0, 40) || "game-" + Date.now()
     );
+  }
+
+  function formatToday() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}.${m}.${day}`;
+  }
+
+  function formatPeriod(openedAt, closedAt) {
+    const open = String(openedAt || "").trim();
+    const close = String(closedAt || "").trim();
+    if (open && close) return `${open} — ${close}`;
+    if (open) return `${open} — 종료`;
+    if (close) return `— ${close}`;
+    return "기간 미기재";
   }
 
   let toastTimer = null;
@@ -53,6 +72,78 @@
 
   function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
+  }
+
+  function normalizeGame(raw) {
+    const g = { ...raw };
+    // Migrate legacy v1 categories ("live" -> "web-live", "dev" -> "release")
+    if (g.category === "live") {
+      g.category = "web-live";
+    } else if (g.category === "dev") {
+      g.category = "release";
+      if (!g.releaseState) g.releaseState = "upcoming";
+    }
+
+    if (!["release", "web-live", "web-ended"].includes(g.category)) {
+      g.category = "release";
+    }
+
+    if (g.category === "release") {
+      g.releaseState = g.releaseState === "released" ? "released" : "upcoming";
+      if (!g.status || g.status === "개발 중") {
+        g.status = g.releaseState === "released" ? "출시" : "출시예정";
+      }
+    }
+
+    // Normalize links array (migrate legacy secondaryUrl / release playUrl)
+    const links = Array.isArray(g.links)
+      ? g.links
+          .map((item) => ({
+            label: String(item?.label || "링크").trim(),
+            url: String(item?.url || "").trim(),
+            kind: item?.kind || "other"
+          }))
+          .filter((item) => item.url)
+      : [];
+
+    if (g.category === "release" && g.playUrl && !links.some((l) => l.url === g.playUrl)) {
+      links.unshift({ label: "플레이하기", url: String(g.playUrl).trim(), kind: "web" });
+    }
+    if (g.secondaryUrl && !links.some((l) => l.url === g.secondaryUrl)) {
+      links.push({
+        label: String(g.secondaryLabel || "관련 링크").trim(),
+        url: String(g.secondaryUrl).trim(),
+        kind: "other"
+      });
+    }
+    g.links = links;
+    delete g.secondaryLabel;
+    delete g.secondaryUrl;
+    if (g.category === "release") delete g.playUrl;
+
+    if (g.category === "web-ended") {
+      g.concept = String(g.concept || g.subtitle || g.summary || "").trim();
+      g.openedAt = String(g.openedAt || g.year || "").trim();
+      g.closedAt = String(g.closedAt || "").trim();
+      if (!g.status) g.status = "서비스 종료";
+    }
+
+    if (!Array.isArray(g.tags)) g.tags = [];
+    if (!Array.isArray(g.highlights)) g.highlights = [];
+    return g;
+  }
+
+  function normalizeData(data) {
+    const out = clone(data || {});
+    out.studio = out.studio || {};
+    out.github = out.github || {
+      owner: "dami66577",
+      repo: "deep-blue-sea-studio",
+      branch: "main",
+      dataPath: "data/portfolio.json"
+    };
+    out.games = Array.isArray(out.games) ? out.games.map(normalizeGame) : [];
+    return out;
   }
 
   function isDraftDirty() {
@@ -77,6 +168,51 @@
     return cover;
   }
 
+  function getCategoryLabel(category) {
+    if (category === "release") return "정식 출시작";
+    if (category === "web-live") return "운영 중인 웹게임";
+    return "서비스 종료한 웹게임";
+  }
+
+  function getBadgeInfo(game) {
+    if (game.category === "release") {
+      const isReleased = game.releaseState === "released";
+      return {
+        className: isReleased ? "status-badge--released" : "status-badge--upcoming",
+        text: game.status || (isReleased ? "출시" : "출시예정")
+      };
+    }
+    if (game.category === "web-live") {
+      return {
+        className: "status-badge--live",
+        text: game.status || "서비스 중"
+      };
+    }
+    return {
+      className: "status-badge--ended",
+      text: game.status || "서비스 종료"
+    };
+  }
+
+  function collectGameLinks(game) {
+    const out = [];
+    if (game.category === "web-live" && safeUrl(game.playUrl)) {
+      out.push({ label: "플레이하기", url: safeUrl(game.playUrl), kind: "web", primary: true });
+    }
+    (game.links || []).forEach((link) => {
+      const href = safeUrl(link.url);
+      if (!href) return;
+      if (out.some((item) => item.url === href)) return;
+      out.push({
+        label: link.label || "바로가기",
+        url: href,
+        kind: link.kind || "other",
+        primary: out.length === 0 && game.category === "release"
+      });
+    });
+    return out;
+  }
+
   /* ---------- Render Portfolio ---------- */
   function renderAll() {
     if (!state) return;
@@ -85,20 +221,42 @@
     // Hero
     $("#heroHeadline").textContent = studio.headline || "깊은 상상에서 건져 올린 세계를 만듭니다.";
     $("#heroSubheadline").textContent = studio.subheadline || "";
-    const liveGames = games.filter((g) => g.category === "live");
-    const devGames = games.filter((g) => g.category === "dev");
 
-    $("#metricLiveCount").textContent = String(liveGames.length);
-    $("#metricDevCount").textContent = String(devGames.length);
-    $("#metricStudioEn").textContent = (studio.englishName || "DEEP BLUE SEA STUDIO")
-      .replace(/\s*STUDIO$/i, "")
-      .replace(/\b\w+/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+    const releaseGames = games.filter((g) => g.category === "release");
+    const releasedOnly = releaseGames.filter((g) => g.releaseState === "released");
+    const upcomingOnly = releaseGames.filter((g) => g.releaseState !== "released");
+    const liveWebGames = games.filter((g) => g.category === "web-live");
+    const endedWebGames = games.filter((g) => g.category === "web-ended");
 
-    // Grids
-    renderGamesGrid("#liveGamesGrid", liveGames, "live");
-    renderGamesGrid("#devGamesGrid", devGames, "dev");
+    $("#metricReleaseCount").textContent = String(releaseGames.length);
+    $("#metricLiveWebCount").textContent = String(liveWebGames.length);
+    $("#metricEndedWebCount").textContent = String(endedWebGames.length);
 
-    // Studio About
+    // Release Filter Counts & Active State
+    $("#filterCountAll").textContent = String(releaseGames.length);
+    $("#filterCountReleased").textContent = String(releasedOnly.length);
+    $("#filterCountUpcoming").textContent = String(upcomingOnly.length);
+    $$("[data-release-filter]").forEach((btn) => {
+      const active = btn.dataset.releaseFilter === releaseFilter;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+
+    const filteredReleases =
+      releaseFilter === "released"
+        ? releasedOnly
+        : releaseFilter === "upcoming"
+          ? upcomingOnly
+          : releaseGames;
+
+    // Section 1: Releases & Upcoming
+    renderGamesGrid("#releaseGamesGrid", filteredReleases, "release");
+    // Section 2: Live Web Games
+    renderGamesGrid("#liveWebGamesGrid", liveWebGames, "web-live");
+    // Section 3: Ended Web Games Archive
+    renderEndedWebGames(endedWebGames);
+
+    // Section 4: Studio About
     $("#aboutTitle").textContent = studio.aboutTitle || "";
     $("#aboutBody").textContent = studio.aboutBody || "";
     $("#studioNameCard").textContent = studio.name || "검푸른바다";
@@ -161,21 +319,33 @@
   function renderGamesGrid(selector, list, category) {
     const container = $(selector);
     if (!list.length) {
-      container.innerHTML = `<div class="empty-state">${
-        category === "live"
-          ? "아직 등록된 웹게임이 없습니다. 상단 '관리'에서 새 게임을 추가할 수 있습니다."
-          : "아직 등록된 제작 중 프로젝트가 없습니다."
-      }</div>`;
+      let emptyText = "등록된 작품이 없습니다.";
+      if (category === "release") {
+        if (releaseFilter === "released") {
+          emptyText = "현재 정식 출시된 작품이 아직 등록되지 않았습니다.";
+        } else if (releaseFilter === "upcoming") {
+          emptyText = "현재 출시예정인 작품이 없습니다.";
+        } else {
+          emptyText = "아직 등록된 정식 출시작이 없습니다.";
+        }
+      } else if (category === "web-live") {
+        emptyText = "현재 운영 중인 웹게임이 없습니다.";
+      }
+      container.innerHTML = `<div class="empty-state">${escapeHtml(emptyText)}</div>`;
       return;
     }
 
     container.innerHTML = list
       .map((game) => {
-        const badgeClass = game.category === "live" ? "status-badge--live" : "status-badge--dev";
+        const badge = getBadgeInfo(game);
         const coverSrc = resolveCoverSrc(game.cover);
-        const metaText = [game.platform, game.year].filter(Boolean).join(" · ");
-        const playHref = safeUrl(game.playUrl);
-        const secHref = safeUrl(game.secondaryUrl);
+        const dateLabel =
+          game.category === "web-live" && game.openedAt
+            ? `오픈 ${game.openedAt}`
+            : game.year || "";
+        const metaText = [game.platform, dateLabel].filter(Boolean).join(" · ");
+        const links = collectGameLinks(game);
+        const hasPrimaryLink = links.some((l) => l.primary);
 
         const coverHtml = coverSrc
           ? `<div class="game-card__cover-wrap">
@@ -184,7 +354,10 @@
           : "";
 
         const progressHtml =
-          game.category === "dev" && typeof game.progress === "number"
+          game.category === "release" &&
+          game.releaseState !== "released" &&
+          typeof game.progress === "number" &&
+          game.progress > 0
             ? `<div class="card-progress">
                  <div class="progress-head">
                    <span>개발 진행도</span>
@@ -201,34 +374,34 @@
                 .join("")}</div>`
             : "";
 
+        const actionButtons = [];
+        links.forEach((link) => {
+          actionButtons.push(
+            `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" class="btn ${link.primary ? "btn--primary" : "btn--secondary"} btn--sm">${escapeHtml(link.label)} ↗</a>`
+          );
+        });
+        actionButtons.push(
+          `<button type="button" class="btn ${hasPrimaryLink ? "btn--secondary" : "btn--primary"} btn--sm" data-open-detail="${escapeHtml(game.id)}">자세히 보기</button>`
+        );
+
         return `
           <article class="game-card" data-game-id="${escapeHtml(game.id)}">
             ${coverHtml}
             <div class="game-card__body">
               <div class="game-card__top">
-                <span class="status-badge ${badgeClass}">${escapeHtml(game.status || (game.category === "live" ? "서비스 중" : "개발 중"))}</span>
+                <span class="status-badge ${badge.className}">${escapeHtml(badge.text)}</span>
                 ${metaText ? `<span class="game-card__meta">${escapeHtml(metaText)}</span>` : ""}
               </div>
 
               <h3 class="game-card__title">${escapeHtml(game.title)}</h3>
               ${game.subtitle ? `<p class="game-card__subtitle">${escapeHtml(game.subtitle)}</p>` : ""}
-              <p class="game-card__summary">${escapeHtml(game.summary)}</p>
+              ${game.summary ? `<p class="game-card__summary">${escapeHtml(game.summary)}</p>` : ""}
 
               ${progressHtml}
               ${tagsHtml}
 
               <div class="game-card__actions">
-                ${
-                  playHref
-                    ? `<a href="${escapeHtml(playHref)}" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">플레이하기 ↗</a>`
-                    : ""
-                }
-                <button type="button" class="btn ${playHref ? "btn--secondary" : "btn--primary"} btn--sm" data-open-detail="${escapeHtml(game.id)}">자세히 보기</button>
-                ${
-                  secHref
-                    ? `<a href="${escapeHtml(secHref)}" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--sm">${escapeHtml(game.secondaryLabel || "링크")} ↗</a>`
-                    : ""
-                }
+                ${actionButtons.join("")}
               </div>
             </div>
           </article>
@@ -237,34 +410,117 @@
       .join("");
   }
 
+  function renderEndedWebGames(list) {
+    const container = $("#endedWebGamesList");
+    if (!list.length) {
+      container.innerHTML = `<div class="empty-state">아직 서비스 종료된 웹게임이 없습니다.</div>`;
+      return;
+    }
+
+    const rowsHtml = list
+      .map((game) => {
+        const concept = game.concept || game.subtitle || game.summary || "";
+        const period = formatPeriod(game.openedAt, game.closedAt);
+        const hasDetail = Boolean(
+          game.description ||
+            (game.highlights && game.highlights.length) ||
+            (game.links && game.links.length) ||
+            game.cover
+        );
+
+        return `
+          <li class="archive-row ${hasDetail ? "archive-row--clickable" : ""}" ${
+            hasDetail ? `data-open-detail="${escapeHtml(game.id)}"` : ""
+          }>
+            <div class="archive-row__title-wrap">
+              <span class="archive-row__dot" aria-hidden="true"></span>
+              <span class="archive-row__title">${escapeHtml(game.title)}</span>
+            </div>
+            <p class="archive-row__concept">${escapeHtml(concept)}</p>
+            <div class="archive-row__right">
+              <span class="archive-row__period">${escapeHtml(period)}</span>
+              ${
+                hasDetail
+                  ? `<button type="button" class="archive-row__detail-btn" data-open-detail="${escapeHtml(game.id)}">기록</button>`
+                  : ""
+              }
+            </div>
+          </li>
+        `;
+      })
+      .join("");
+
+    container.innerHTML = `
+      <div class="archive-card">
+        <div class="archive-head" aria-hidden="true">
+          <span>제목</span>
+          <span>컨셉</span>
+          <span class="archive-head__period">오픈일 — 종료일</span>
+        </div>
+        <ul class="archive-list">
+          ${rowsHtml}
+        </ul>
+      </div>
+    `;
+  }
+
   /* ---------- Game Detail Modal ---------- */
   function openGameDetail(gameId) {
     const game = state.games.find((g) => g.id === gameId);
     if (!game) return;
 
+    const badge = getBadgeInfo(game);
     const coverWrap = $("#gameModal .modal__cover-wrap");
     const coverSrc = resolveCoverSrc(game.cover);
+    const inlineBadge = $("#modalStatusInline");
+
     if (coverSrc) {
       coverWrap.hidden = false;
       $("#modalCover").src = coverSrc;
       $("#modalCover").alt = game.title;
-      const badge = $("#modalStatus");
-      badge.textContent = game.status || "";
-      badge.className = `status-badge ${game.category === "live" ? "status-badge--live" : "status-badge--dev"}`;
+      const modalBadge = $("#modalStatus");
+      modalBadge.textContent = badge.text;
+      modalBadge.className = `status-badge ${badge.className}`;
+      inlineBadge.hidden = true;
     } else {
       coverWrap.hidden = true;
+      inlineBadge.hidden = false;
+      inlineBadge.textContent = badge.text;
+      inlineBadge.className = `status-badge ${badge.className}`;
     }
 
-    $("#modalCategory").textContent = game.category === "live" ? "서비스 중인 웹게임" : "제작 중인 게임";
+    $("#modalCategory").textContent = getCategoryLabel(game.category);
     $("#modalPlatform").textContent = game.platform ? `· ${game.platform}` : "";
-    $("#modalYear").textContent = game.year ? `· ${game.year}` : "";
+    $("#modalYear").textContent =
+      game.category !== "web-ended" && game.year ? `· ${game.year}` : "";
     $("#modalTitle").textContent = game.title;
-    $("#modalSubtitle").textContent = game.subtitle || "";
-    $("#modalSubtitle").hidden = !game.subtitle;
-    $("#modalDescription").textContent = game.description || game.summary || "";
+
+    const subText = game.category === "web-ended" ? game.concept || game.subtitle : game.subtitle;
+    $("#modalSubtitle").textContent = subText || "";
+    $("#modalSubtitle").hidden = !subText;
+
+    const periodEl = $("#modalPeriod");
+    if (game.category === "web-ended" && (game.openedAt || game.closedAt)) {
+      periodEl.textContent = `운영 기간 · ${formatPeriod(game.openedAt, game.closedAt)}`;
+      periodEl.hidden = false;
+    } else if (game.category === "web-live" && game.openedAt) {
+      periodEl.textContent = `오픈일 · ${game.openedAt}`;
+      periodEl.hidden = false;
+    } else {
+      periodEl.hidden = true;
+    }
+
+    const descText = game.description || game.summary || "";
+    $("#modalDescription").textContent = descText;
+    $("#modalDescription").hidden = !descText;
 
     const progWrap = $("#modalProgressWrap");
-    if (game.category === "dev" && typeof game.progress === "number") {
+    if (
+      game.category === "release" &&
+      game.releaseState !== "released" &&
+      typeof game.progress === "number" &&
+      game.progress > 0
+    ) {
       progWrap.hidden = false;
       $("#modalProgressText").textContent = `${game.progress}%`;
       $("#modalProgressFill").style.width = `${Math.max(0, Math.min(100, game.progress))}%`;
@@ -280,17 +536,17 @@
       hlWrap.hidden = true;
     }
 
-    $("#modalTags").innerHTML = (game.tags || []).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("");
+    const tagsEl = $("#modalTags");
+    tagsEl.innerHTML = (game.tags || []).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("");
+    tagsEl.hidden = !game.tags || game.tags.length === 0;
 
     const actions = [];
-    const playHref = safeUrl(game.playUrl);
-    const secHref = safeUrl(game.secondaryUrl);
-    if (playHref) {
-      actions.push(`<a href="${escapeHtml(playHref)}" target="_blank" rel="noopener noreferrer" class="btn btn--primary">플레이하기 ↗</a>`);
-    }
-    if (secHref) {
-      actions.push(`<a href="${escapeHtml(secHref)}" target="_blank" rel="noopener noreferrer" class="btn btn--secondary">${escapeHtml(game.secondaryLabel || "관련 링크")} ↗</a>`);
-    }
+    const links = collectGameLinks(game);
+    links.forEach((link) => {
+      actions.push(
+        `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" class="btn ${link.primary ? "btn--primary" : "btn--secondary"}">${escapeHtml(link.label)} ↗</a>`
+      );
+    });
     actions.push(`<button type="button" class="btn btn--secondary" data-close-modal="gameModal">닫기</button>`);
     $("#modalActions").innerHTML = actions.join("");
 
@@ -337,24 +593,147 @@
       return;
     }
 
-    listEl.innerHTML = state.games
-      .map((g, idx) => {
-        const catLabel = g.category === "live" ? "웹게임" : "제작 중";
+    const groups = [
+      { key: "release", title: "1. 정식 출시작 (Steam · 앱 · 웹)" },
+      { key: "web-live", title: "2. 운영 중인 웹게임" },
+      { key: "web-ended", title: "3. 서비스 종료한 웹게임" }
+    ];
+
+    listEl.innerHTML = groups
+      .map((group) => {
+        const items = state.games.filter((g) => g.category === group.key);
+        const bodyHtml = items.length
+          ? items
+              .map((g, localIdx) => {
+                let subLine = "";
+                let quickBtnHtml = "";
+
+                if (g.category === "release") {
+                  const isReleased = g.releaseState === "released";
+                  subLine = [g.platform, g.year].filter(Boolean).join(" · ") || "플랫폼 미입력";
+                  quickBtnHtml = `<button type="button" class="quick-toggle-btn ${
+                    isReleased ? "quick-toggle-btn--released" : "quick-toggle-btn--upcoming"
+                  }" data-toggle-release="${escapeHtml(g.id)}" title="클릭하여 출시 / 출시예정 전환">${
+                    isReleased ? "출시 ⇄ 출시예정" : "출시예정 ⇄ 출시"
+                  }</button>`;
+                } else if (g.category === "web-live") {
+                  subLine = [g.status || "서비스 중", g.openedAt ? `오픈 ${g.openedAt}` : ""]
+                    .filter(Boolean)
+                    .join(" · ");
+                  quickBtnHtml = `<button type="button" class="quick-toggle-btn quick-toggle-btn--end" data-toggle-web-status="${escapeHtml(g.id)}" title="서비스 종료 아카이브로 이동">종료로 이동</button>`;
+                } else {
+                  subLine = `${formatPeriod(g.openedAt, g.closedAt)}${g.concept ? ` · ${g.concept}` : ""}`;
+                  quickBtnHtml = `<button type="button" class="quick-toggle-btn quick-toggle-btn--end" data-toggle-web-status="${escapeHtml(g.id)}" title="운영 중인 웹게임으로 복귀">운영 재개</button>`;
+                }
+
+                return `
+                  <div class="admin-game-item">
+                    <div class="admin-game-item__info">
+                      <div class="admin-game-item__title">${escapeHtml(g.title)}</div>
+                      <div class="admin-game-item__sub">${escapeHtml(subLine)}</div>
+                    </div>
+                    <div class="admin-game-item__controls">
+                      ${quickBtnHtml}
+                      <button type="button" class="icon-btn" data-move-game="${escapeHtml(g.id)}" data-dir="-1" title="위로" ${localIdx === 0 ? "disabled" : ""}>↑</button>
+                      <button type="button" class="icon-btn" data-move-game="${escapeHtml(g.id)}" data-dir="1" title="아래로" ${localIdx === items.length - 1 ? "disabled" : ""}>↓</button>
+                      <button type="button" class="btn btn--secondary btn--xs" data-edit-game="${escapeHtml(g.id)}">편집</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")
+          : `<div class="link-editor-empty">등록된 작품이 없습니다.</div>`;
+
         return `
-          <div class="admin-game-item">
-            <div class="admin-game-item__info">
-              <div class="admin-game-item__title">${escapeHtml(g.title)}</div>
-              <div class="admin-game-item__sub">${catLabel} · ${escapeHtml(g.status || "")} ${g.year ? `· ${escapeHtml(g.year)}` : ""}</div>
-            </div>
-            <div class="admin-game-item__controls">
-              <button type="button" class="icon-btn" data-move-game="${idx}" data-dir="-1" title="위로" ${idx === 0 ? "disabled" : ""}>↑</button>
-              <button type="button" class="icon-btn" data-move-game="${idx}" data-dir="1" title="아래로" ${idx === state.games.length - 1 ? "disabled" : ""}>↓</button>
-              <button type="button" class="btn btn--secondary btn--sm" data-edit-game="${escapeHtml(g.id)}">편집</button>
-            </div>
+          <div class="admin-group">
+            <h4 class="admin-group__title">
+              <span>${escapeHtml(group.title)}</span>
+              <span>${items.length}</span>
+            </h4>
+            <div class="admin-group__items">${bodyHtml}</div>
           </div>
         `;
       })
       .join("");
+  }
+
+  function renderLinksEditor() {
+    const container = $("#linksEditorList");
+    if (!editorLinks.length) {
+      container.innerHTML = `<div class="link-editor-empty">아래 버튼(+ Steam, + Google Play 등)을 눌러 스토어·플레이 링크를 추가하세요.</div>`;
+      return;
+    }
+
+    container.innerHTML = editorLinks
+      .map(
+        (link, idx) => `
+        <div class="link-editor-row" data-link-row="${idx}">
+          <input type="text" data-link-field="label" value="${escapeHtml(link.label)}" placeholder="버튼 이름 (예: Steam)" />
+          <input type="url" data-link-field="url" value="${escapeHtml(link.url)}" placeholder="https://..." />
+          <button type="button" class="icon-btn" data-remove-link="${idx}" title="링크 삭제" aria-label="링크 삭제">✕</button>
+        </div>`
+      )
+      .join("");
+  }
+
+  function setFormReleaseState(nextState, syncDefaultStatus = false) {
+    const form = $("#gameForm");
+    const val = nextState === "released" ? "released" : "upcoming";
+    form.elements.releaseState.value = val;
+
+    $$("[data-form-release-state]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.formReleaseState === val);
+    });
+
+    if (syncDefaultStatus) {
+      const curStatus = form.elements.status.value.trim();
+      if (!curStatus || curStatus === "출시" || curStatus === "출시예정" || curStatus === "개발 중") {
+        form.elements.status.value = val === "released" ? "출시" : "출시예정";
+      }
+    }
+
+    const isRelease = form.elements.category.value === "release";
+    $("#progressFieldWrap").hidden = !(isRelease && val === "upcoming");
+  }
+
+  function syncGameFormVisibility() {
+    const form = $("#gameForm");
+    const category = form.elements.category.value;
+    const isRelease = category === "release";
+    const isWebLive = category === "web-live";
+    const isWebEnded = category === "web-ended";
+
+    $("#releaseStateFieldWrap").hidden = !isRelease;
+    $("#conceptFieldWrap").hidden = !isWebEnded;
+    $("#openedAtFieldWrap").hidden = !(isWebLive || isWebEnded);
+    $("#closedAtFieldWrap").hidden = !isWebEnded;
+
+    $("#openedAtLabel").textContent = isWebEnded ? "오픈일 *" : "오픈일 (선택)";
+
+    $("#statusFieldWrap").hidden = isWebEnded;
+    $("#yearFieldWrap").hidden = !isRelease;
+    $("#platformFieldWrap").hidden = isWebEnded;
+    $("#subtitleFieldWrap").hidden = isWebEnded;
+    $("#summaryFieldWrap").hidden = isWebEnded;
+    $("#tagsFieldWrap").hidden = isWebEnded;
+    $("#playUrlFieldWrap").hidden = !isWebLive;
+    $("#highlightsFieldWrap").hidden = isWebEnded;
+    $("#coverPathFieldWrap").hidden = isWebEnded;
+    $("#coverUploadFieldWrap").hidden = isWebEnded;
+
+    $("#linksFieldLabel").textContent = isRelease
+      ? "스토어 · 플레이 링크 (Steam · 앱스토어 · 웹 등 여러 개 추가 가능)"
+      : isWebLive
+        ? "추가 링크 (선택 · 개발 기록 / GitHub / 공지 등)"
+        : "아카이브 링크 (선택 · 회고 / 기록 페이지 등)";
+
+    // Toggle required flags cleanly
+    form.elements.concept.required = isWebEnded;
+    form.elements.openedAt.required = isWebEnded;
+    form.elements.closedAt.required = isWebEnded;
+    form.elements.summary.required = !isWebEnded;
+
+    $("#progressFieldWrap").hidden = !(isRelease && form.elements.releaseState.value === "upcoming");
   }
 
   function openGameEditor(gameId = null) {
@@ -364,33 +743,39 @@
       ? state.games.find((g) => g.id === gameId)
       : {
           id: "",
-          category: "live",
-          status: "서비스 중",
+          category: "release",
+          releaseState: "upcoming",
+          status: "출시예정",
           title: "",
           subtitle: "",
-          platform: "Web",
-          year: String(new Date().getFullYear()),
-          progress: 50,
+          concept: "",
+          platform: "Steam · PC",
+          year: `${new Date().getFullYear()} 예정`,
+          openedAt: "",
+          closedAt: "",
+          progress: 0,
           tags: [],
           summary: "",
           description: "",
           highlights: [],
           cover: "",
           playUrl: "",
-          secondaryLabel: "",
-          secondaryUrl: ""
+          links: []
         };
 
     $("#gameFormTitle").textContent = gameId ? "게임 편집" : "새 게임 추가";
     $("#deleteGameBtn").hidden = !gameId;
 
-    form.elements.category.value = game.category || "live";
-    form.elements.status.value = game.status || "";
+    form.elements.category.value = game.category || "release";
     form.elements.title.value = game.title || "";
+    form.elements.concept.value = game.concept || "";
+    form.elements.openedAt.value = game.openedAt || "";
+    form.elements.closedAt.value = game.closedAt || "";
+    form.elements.status.value = game.status || "";
     form.elements.subtitle.value = game.subtitle || "";
     form.elements.platform.value = game.platform || "";
     form.elements.year.value = game.year || "";
-    form.elements.progress.value = typeof game.progress === "number" ? game.progress : 50;
+    form.elements.progress.value = typeof game.progress === "number" ? game.progress : 0;
     $("#progressOutput").textContent = form.elements.progress.value;
     form.elements.tags.value = (game.tags || []).join(", ");
     form.elements.summary.value = game.summary || "";
@@ -398,20 +783,18 @@
     form.elements.highlights.value = (game.highlights || []).join("\n");
     form.elements.cover.value = game.cover || "";
     form.elements.playUrl.value = game.playUrl || "";
-    form.elements.secondaryLabel.value = game.secondaryLabel || "";
-    form.elements.secondaryUrl.value = game.secondaryUrl || "";
     $("#coverFileInput").value = "";
 
+    editorLinks = clone(game.links || []);
+    renderLinksEditor();
+
+    setFormReleaseState(game.releaseState || "upcoming", false);
     updateCoverPreview(game.cover);
-    toggleProgressField(form.elements.category.value);
+    syncGameFormVisibility();
 
     $("#adminGamesList").hidden = true;
     $("#addGameBtn").hidden = true;
     form.hidden = false;
-  }
-
-  function toggleProgressField(category) {
-    $("#progressFieldWrap").hidden = category !== "dev";
   }
 
   function updateCoverPreview(cover) {
@@ -529,7 +912,6 @@
     statusEl.textContent = "GitHub에 업로드하는 중...";
 
     try {
-      // 1. Upload any pending local cover images
       for (const [repoPath, fileObj] of pendingUploads.entries()) {
         statusEl.textContent = `이미지 업로드 중: ${repoPath}`;
         await githubPutFile({
@@ -543,7 +925,6 @@
         });
       }
 
-      // 2. Upload portfolio.json
       state.github = { owner, repo, branch, dataPath };
       statusEl.textContent = "포트폴리오 데이터 저장 중...";
       const jsonText = JSON.stringify(state, null, 2) + "\n";
@@ -587,7 +968,15 @@
       }
     });
 
-    // Open Admin (only visible inside draft banner; hidden triggers below)
+    // Visitor filter tabs (전체 / 출시 / 출시예정)
+    $("#releaseFilterBar").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-release-filter]");
+      if (!btn) return;
+      releaseFilter = btn.dataset.releaseFilter;
+      renderAll();
+    });
+
+    // Open Admin from Draft Banner
     const draftOpenBtn = $("#draftOpenAdminBtn");
     if (draftOpenBtn) draftOpenBtn.addEventListener("click", () => openAdmin("games"));
 
@@ -620,7 +1009,7 @@
       showToast("원본 데이터로 복원했습니다.");
     });
 
-    // Global delegated clicks (modal close, open detail, admin list buttons)
+    // Global delegated clicks
     document.addEventListener("click", (e) => {
       const closeTarget = e.target.closest("[data-close-modal]");
       if (closeTarget) {
@@ -634,24 +1023,126 @@
         return;
       }
 
+      // 1-click Released <-> Upcoming toggle in Admin list
+      const toggleReleaseBtn = e.target.closest("[data-toggle-release]");
+      if (toggleReleaseBtn) {
+        const game = state.games.find((g) => g.id === toggleReleaseBtn.dataset.toggleRelease);
+        if (!game) return;
+        const nextState = game.releaseState === "released" ? "upcoming" : "released";
+        game.releaseState = nextState;
+        if (!game.status || game.status === "출시" || game.status === "출시예정" || game.status === "개발 중") {
+          game.status = nextState === "released" ? "출시" : "출시예정";
+        }
+        saveDraft();
+        renderAll();
+        renderAdminGamesList();
+        showToast(`'${game.title}' 상태를 ${nextState === "released" ? "'출시'로" : "'출시예정'으로"} 변경했습니다.`);
+        return;
+      }
+
+      // 1-click Live <-> Ended toggle for Webgames in Admin list
+      const toggleWebBtn = e.target.closest("[data-toggle-web-status]");
+      if (toggleWebBtn) {
+        const game = state.games.find((g) => g.id === toggleWebBtn.dataset.toggleWebStatus);
+        if (!game) return;
+        if (game.category === "web-live") {
+          game.category = "web-ended";
+          game.status = "서비스 종료";
+          if (!game.concept) game.concept = game.subtitle || game.summary || "";
+          if (!game.openedAt) game.openedAt = game.year || formatToday();
+          if (!game.closedAt) game.closedAt = formatToday();
+          showToast(`'${game.title}'을(를) 서비스 종료 아카이브로 이동했습니다.`);
+        } else {
+          game.category = "web-live";
+          game.status = "서비스 중";
+          if (!game.summary && game.concept) game.summary = game.concept;
+          showToast(`'${game.title}'을(를) 운영 중인 웹게임으로 복귀시켰습니다.`);
+        }
+        saveDraft();
+        renderAll();
+        renderAdminGamesList();
+        return;
+      }
+
       const editBtn = e.target.closest("[data-edit-game]");
       if (editBtn) {
         openGameEditor(editBtn.dataset.editGame);
         return;
       }
 
+      // Reorder within same category
       const moveBtn = e.target.closest("[data-move-game]");
       if (moveBtn) {
-        const idx = Number(moveBtn.dataset.moveGame);
+        const id = moveBtn.dataset.moveGame;
         const dir = Number(moveBtn.dataset.dir);
-        const target = idx + dir;
-        if (target >= 0 && target < state.games.length) {
-          const [item] = state.games.splice(idx, 1);
-          state.games.splice(target, 0, item);
-          saveDraft();
-          renderAll();
-          renderAdminGamesList();
+        const currentIdx = state.games.findIndex((g) => g.id === id);
+        if (currentIdx < 0) return;
+        const cat = state.games[currentIdx].category;
+        const sameCatIndices = state.games
+          .map((g, i) => (g.category === cat ? i : -1))
+          .filter((i) => i >= 0);
+        const pos = sameCatIndices.indexOf(currentIdx);
+        const targetPos = pos + dir;
+        if (targetPos < 0 || targetPos >= sameCatIndices.length) return;
+        const targetIdx = sameCatIndices[targetPos];
+        const temp = state.games[currentIdx];
+        state.games[currentIdx] = state.games[targetIdx];
+        state.games[targetIdx] = temp;
+        saveDraft();
+        renderAll();
+        renderAdminGamesList();
+        return;
+      }
+
+      // Form: Release state 2-button switch
+      const formStateBtn = e.target.closest("[data-form-release-state]");
+      if (formStateBtn) {
+        setFormReleaseState(formStateBtn.dataset.formReleaseState, true);
+        return;
+      }
+
+      // Form: Platform preset chips
+      const platformPreset = e.target.closest("[data-platform-preset]");
+      if (platformPreset) {
+        $("#gameForm").elements.platform.value = platformPreset.dataset.platformPreset;
+        return;
+      }
+
+      // Form: Add store/platform link preset
+      const addLinkBtn = e.target.closest("[data-add-link-preset]");
+      if (addLinkBtn) {
+        editorLinks.push({
+          label: addLinkBtn.dataset.addLinkPreset,
+          url: "",
+          kind: addLinkBtn.dataset.addLinkKind || "other"
+        });
+        renderLinksEditor();
+        const rows = $$("#linksEditorList .link-editor-row");
+        const lastRow = rows[rows.length - 1];
+        if (lastRow) {
+          const urlInput = lastRow.querySelector('[data-link-field="url"]');
+          if (urlInput) urlInput.focus();
         }
+        return;
+      }
+
+      // Form: Remove link row
+      const removeLinkBtn = e.target.closest("[data-remove-link]");
+      if (removeLinkBtn) {
+        const idx = Number(removeLinkBtn.dataset.removeLink);
+        editorLinks.splice(idx, 1);
+        renderLinksEditor();
+      }
+    });
+
+    // Sync link row edits into editorLinks
+    $("#linksEditorList").addEventListener("input", (e) => {
+      const row = e.target.closest("[data-link-row]");
+      if (!row) return;
+      const idx = Number(row.dataset.linkRow);
+      const field = e.target.dataset.linkField;
+      if (editorLinks[idx] && field) {
+        editorLinks[idx][field] = e.target.value;
       }
     });
 
@@ -682,10 +1173,29 @@
     // Category change & progress slider
     const gameForm = $("#gameForm");
     gameForm.elements.category.addEventListener("change", (e) => {
-      toggleProgressField(e.target.value);
+      const cat = e.target.value;
       if (!editingGameId) {
-        gameForm.elements.status.value = e.target.value === "live" ? "서비스 중" : "개발 중";
+        if (cat === "release") {
+          setFormReleaseState("upcoming", false);
+          gameForm.elements.status.value = "출시예정";
+          if (!gameForm.elements.platform.value || gameForm.elements.platform.value === "Web") {
+            gameForm.elements.platform.value = "Steam · PC";
+          }
+        } else if (cat === "web-live") {
+          gameForm.elements.status.value = "서비스 중";
+          gameForm.elements.platform.value = "Web · Mobile Web";
+        } else if (cat === "web-ended") {
+          gameForm.elements.status.value = "서비스 종료";
+          if (!gameForm.elements.closedAt.value) {
+            gameForm.elements.closedAt.value = formatToday();
+          }
+        }
+        if (editorLinks.some((l) => !String(l.url || "").trim())) {
+          editorLinks = editorLinks.filter((l) => String(l.url || "").trim());
+          renderLinksEditor();
+        }
       }
+      syncGameFormVisibility();
     });
 
     gameForm.elements.progress.addEventListener("input", (e) => {
@@ -724,36 +1234,78 @@
       e.preventDefault();
       const f = gameForm.elements;
       const category = f.category.value;
-      const payload = {
+      const cleanedLinks = editorLinks
+        .map((l) => ({
+          label: String(l.label || "바로가기").trim(),
+          url: String(l.url || "").trim(),
+          kind: l.kind || "other"
+        }))
+        .filter((l) => l.url);
+
+      const base = {
         id: editingGameId || slugify(f.title.value),
         category,
-        status: f.status.value.trim(),
         title: f.title.value.trim(),
-        subtitle: f.subtitle.value.trim(),
-        platform: f.platform.value.trim(),
-        year: f.year.value.trim(),
-        progress: category === "dev" ? Number(f.progress.value) : 100,
-        tags: f.tags.value
-          .split(",")
-          .map((t) => t.trim())
-          .filter(Boolean),
-        cover: f.cover.value.trim(),
-        summary: f.summary.value.trim(),
         description: f.description.value.trim(),
-        highlights: f.highlights.value
-          .split("\n")
-          .map((line) => line.trim())
-          .filter(Boolean),
-        playUrl: f.playUrl.value.trim(),
-        secondaryLabel: f.secondaryLabel.value.trim(),
-        secondaryUrl: f.secondaryUrl.value.trim()
+        links: cleanedLinks
       };
+
+      let payload;
+      if (category === "release") {
+        const relState = f.releaseState.value === "released" ? "released" : "upcoming";
+        payload = {
+          ...base,
+          releaseState: relState,
+          status: f.status.value.trim() || (relState === "released" ? "출시" : "출시예정"),
+          subtitle: f.subtitle.value.trim(),
+          platform: f.platform.value.trim(),
+          year: f.year.value.trim(),
+          progress: relState === "upcoming" ? Number(f.progress.value) : 100,
+          tags: f.tags.value
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean),
+          cover: f.cover.value.trim(),
+          summary: f.summary.value.trim(),
+          highlights: f.highlights.value
+            .split("\n")
+            .map((line) => line.trim())
+            .filter(Boolean)
+        };
+      } else if (category === "web-live") {
+        payload = {
+          ...base,
+          status: f.status.value.trim() || "서비스 중",
+          subtitle: f.subtitle.value.trim(),
+          platform: f.platform.value.trim() || "Web",
+          openedAt: f.openedAt.value.trim(),
+          year: f.openedAt.value.trim().slice(0, 4) || String(new Date().getFullYear()),
+          tags: f.tags.value
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean),
+          cover: f.cover.value.trim(),
+          summary: f.summary.value.trim(),
+          highlights: f.highlights.value
+            .split("\n")
+            .map((line) => line.trim())
+            .filter(Boolean),
+          playUrl: f.playUrl.value.trim()
+        };
+      } else {
+        payload = {
+          ...base,
+          status: "서비스 종료",
+          concept: f.concept.value.trim(),
+          openedAt: f.openedAt.value.trim(),
+          closedAt: f.closedAt.value.trim()
+        };
+      }
 
       if (editingGameId) {
         const idx = state.games.findIndex((g) => g.id === editingGameId);
         if (idx >= 0) state.games[idx] = payload;
       } else {
-        // Ensure unique ID
         if (state.games.some((g) => g.id === payload.id)) {
           payload.id = `${payload.id}-${Date.now().toString(36)}`;
         }
@@ -844,12 +1396,12 @@
     try {
       const res = await fetch(`data/portfolio.json?v=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) throw new Error("Failed to load portfolio.json");
-      liveData = await res.json();
+      liveData = normalizeData(await res.json());
 
       const draftRaw = localStorage.getItem(DRAFT_KEY);
       if (draftRaw) {
         try {
-          state = JSON.parse(draftRaw);
+          state = normalizeData(JSON.parse(draftRaw));
         } catch {
           state = clone(liveData);
         }
@@ -866,7 +1418,7 @@
       }
     } catch (err) {
       console.error(err);
-      $("#liveGamesGrid").innerHTML = `<div class="empty-state">포트폴리오 데이터를 불러오지 못했습니다.</div>`;
+      $("#releaseGamesGrid").innerHTML = `<div class="empty-state">포트폴리오 데이터를 불러오지 못했습니다.</div>`;
     }
   }
 

@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>검푸른바다 | DEEP BLUE SEA STUDIO</title>
-  <meta name="description" content="인디 게임 스튜디오 검푸른바다(Deep Blue Sea Studio) 공식 포트폴리오. 서비스 중인 웹게임과 제작 중인 게임 프로젝트를 소개합니다." />
+  <meta name="description" content="인디 게임 스튜디오 검푸른바다(Deep Blue Sea Studio) 공식 포트폴리오. 정식 출시작(Steam·앱·웹), 운영 중인 웹게임, 서비스 종료 웹게임 아카이브를 한눈에 소개합니다." />
   <meta property="og:title" content="검푸른바다 | DEEP BLUE SEA STUDIO" />
-  <meta property="og:description" content="깊은 상상에서 건져 올린 세계를 만듭니다. 검푸른바다의 웹게임과 개발 중인 프로젝트." />
+  <meta property="og:description" content="깊은 상상에서 건져 올린 세계를 만듭니다. 검푸른바다의 정식 출시작과 웹게임 포트폴리오." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="assets/logo/00_logo_original_white.png" />
 
@@ -43,8 +43,9 @@
       </a>
 
       <nav class="nav" aria-label="주요 메뉴">
-        <a href="#live-games" class="nav__link">웹게임</a>
-        <a href="#dev-games" class="nav__link">제작 중</a>
+        <a href="#releases" class="nav__link">정식 출시작</a>
+        <a href="#live-webgames" class="nav__link">운영 중 웹게임</a>
+        <a href="#ended-webgames" class="nav__link">종료 아카이브</a>
         <a href="#about" class="nav__link">스튜디오</a>
       </nav>
 
@@ -55,8 +56,9 @@
     </div>
 
     <div id="mobileNav" class="mobile-nav" hidden>
-      <a href="#live-games" class="mobile-nav__link">서비스 중인 웹게임</a>
-      <a href="#dev-games" class="mobile-nav__link">제작 중인 게임</a>
+      <a href="#releases" class="mobile-nav__link">정식 출시작</a>
+      <a href="#live-webgames" class="mobile-nav__link">운영 중인 웹게임</a>
+      <a href="#ended-webgames" class="mobile-nav__link">서비스 종료한 웹게임</a>
       <a href="#about" class="mobile-nav__link">스튜디오 소개</a>
     </div>
   </header>
@@ -73,8 +75,8 @@
         <p id="heroSubheadline" class="hero__subheadline"></p>
 
         <div class="hero__actions">
-          <a href="#live-games" class="btn btn--primary">웹게임 둘러보기</a>
-          <a href="#dev-games" class="btn btn--secondary">제작 중인 프로젝트</a>
+          <a href="#releases" class="btn btn--primary">정식 출시작 보기</a>
+          <a href="#live-webgames" class="btn btn--secondary">운영 중 웹게임</a>
         </div>
 
         <div class="star-divider" aria-hidden="true">
@@ -87,53 +89,80 @@
 
         <dl class="hero__metrics" aria-label="포트폴리오 요약">
           <div class="metric">
-            <dt class="metric__label">서비스 중인 웹게임</dt>
-            <dd id="metricLiveCount" class="metric__value">0</dd>
+            <dt class="metric__label">정식 출시 · 예정</dt>
+            <dd id="metricReleaseCount" class="metric__value">0</dd>
           </div>
           <div class="metric">
-            <dt class="metric__label">제작 중인 게임</dt>
-            <dd id="metricDevCount" class="metric__value">0</dd>
+            <dt class="metric__label">운영 중 웹게임</dt>
+            <dd id="metricLiveWebCount" class="metric__value">0</dd>
           </div>
           <div class="metric">
-            <dt class="metric__label">스튜디오</dt>
-            <dd id="metricStudioEn" class="metric__value metric__value--serif">Deep Blue Sea</dd>
+            <dt class="metric__label">종료 아카이브</dt>
+            <dd id="metricEndedWebCount" class="metric__value">0</dd>
           </div>
         </dl>
       </div>
     </section>
 
-    <!-- Live Web Games -->
-    <section id="live-games" class="section">
+    <!-- 1. Official Releases & Upcoming (Steam / App / Web) -->
+    <section id="releases" class="section">
+      <div class="container">
+        <div class="section-header section-header--with-filter">
+          <div class="section-header__left">
+            <p class="section-eyebrow">RELEASES &amp; UPCOMING</p>
+            <h2 class="section-title">정식 출시작</h2>
+            <p class="section-desc">Steam · 앱게임 · 웹게임 등 플랫폼을 가리지 않고 출시했거나 준비 중인 작품입니다.</p>
+          </div>
+
+          <div id="releaseFilterBar" class="segmented-control" role="tablist" aria-label="출시 상태 필터">
+            <button type="button" class="segmented-control__btn is-active" data-release-filter="all" role="tab" aria-selected="true">
+              전체 <span class="segmented-control__count" id="filterCountAll">0</span>
+            </button>
+            <button type="button" class="segmented-control__btn" data-release-filter="released" role="tab" aria-selected="false">
+              출시 <span class="segmented-control__count" id="filterCountReleased">0</span>
+            </button>
+            <button type="button" class="segmented-control__btn" data-release-filter="upcoming" role="tab" aria-selected="false">
+              출시예정 <span class="segmented-control__count" id="filterCountUpcoming">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="releaseGamesGrid" class="games-grid"></div>
+      </div>
+    </section>
+
+    <!-- 2. Live Web Games -->
+    <section id="live-webgames" class="section section--tinted">
       <div class="container">
         <div class="section-header">
           <div class="section-header__left">
             <p class="section-eyebrow">LIVE WEB GAMES</p>
-            <h2 class="section-title">서비스 중인 웹게임</h2>
+            <h2 class="section-title">운영 중인 웹게임</h2>
           </div>
-          <p class="section-desc">설치 없이 브라우저에서 바로 플레이할 수 있는 작품들입니다.</p>
+          <p class="section-desc">설치 없이 브라우저에서 지금 바로 플레이할 수 있는 작품들입니다.</p>
         </div>
 
-        <div id="liveGamesGrid" class="games-grid"></div>
+        <div id="liveWebGamesGrid" class="games-grid"></div>
       </div>
     </section>
 
-    <!-- In-Development Games -->
-    <section id="dev-games" class="section section--tinted">
+    <!-- 3. Ended Web Games Archive -->
+    <section id="ended-webgames" class="section">
       <div class="container">
         <div class="section-header">
           <div class="section-header__left">
-            <p class="section-eyebrow">IN DEVELOPMENT</p>
-            <h2 class="section-title">제작 중인 게임</h2>
+            <p class="section-eyebrow">WEB GAME ARCHIVE</p>
+            <h2 class="section-title">서비스 종료한 웹게임</h2>
           </div>
-          <p class="section-desc">현재 항해 중이며 출시를 향해 다듬고 있는 프로젝트입니다.</p>
+          <p class="section-desc">시즌 완결 및 운영을 마무리한 웹게임의 항해 기록입니다.</p>
         </div>
 
-        <div id="devGamesGrid" class="games-grid"></div>
+        <div id="endedWebGamesList" class="archive-wrap"></div>
       </div>
     </section>
 
-    <!-- Studio About -->
-    <section id="about" class="section">
+    <!-- 4. Studio About -->
+    <section id="about" class="section section--tinted">
       <div class="container">
         <div class="about-grid">
           <div class="about-brand">
@@ -187,11 +216,13 @@
       <div class="modal__body">
         <div class="modal__meta-row">
           <span id="modalCategory" class="modal__category"></span>
+          <span id="modalStatusInline" class="status-badge" hidden></span>
           <span id="modalPlatform" class="modal__platform"></span>
           <span id="modalYear" class="modal__year"></span>
         </div>
         <h3 id="modalTitle" class="modal__title"></h3>
         <p id="modalSubtitle" class="modal__subtitle"></p>
+        <p id="modalPeriod" class="modal__period" hidden></p>
         <p id="modalDescription" class="modal__description"></p>
 
         <div id="modalProgressWrap" class="modal__progress" hidden>
@@ -236,7 +267,7 @@
         <!-- Tab 1: Games -->
         <div id="tabGames" class="admin-pane">
           <div class="admin-pane__top">
-            <p class="admin-hint">게임을 추가·수정·삭제하면 페이지에 즉시 미리보기로 반영됩니다.</p>
+            <p class="admin-hint">버튼 한 번으로 출시예정↔출시 상태를 바꾸거나 새 작품을 추가할 수 있습니다.</p>
             <button type="button" id="addGameBtn" class="btn btn--primary btn--sm">+ 새 게임 추가</button>
           </div>
 
@@ -250,91 +281,130 @@
             </div>
 
             <div class="form-grid">
-              <label class="field">
-                <span>분류 *</span>
+              <label class="field field--full">
+                <span>섹션 분류 *</span>
                 <select name="category" required>
-                  <option value="live">서비스 중인 웹게임</option>
-                  <option value="dev">제작 중인 게임</option>
+                  <option value="release">1. 정식 출시작 (Steam · 앱게임 · 웹게임)</option>
+                  <option value="web-live">2. 운영 중인 웹게임</option>
+                  <option value="web-ended">3. 서비스 종료한 웹게임 (아카이브)</option>
                 </select>
               </label>
 
-              <label class="field">
-                <span>상태 배지 *</span>
-                <input type="text" name="status" placeholder="예: 서비스 중 / 오픈 베타 / 개발 중" required />
-              </label>
+              <!-- Release State Toggle (Only for category === 'release') -->
+              <div class="field field--full" id="releaseStateFieldWrap">
+                <span>출시 상태 *</span>
+                <input type="hidden" name="releaseState" value="upcoming" />
+                <div class="state-switch" role="group" aria-label="출시 상태 선택">
+                  <button type="button" class="state-switch__btn" data-form-release-state="released">출시</button>
+                  <button type="button" class="state-switch__btn is-active" data-form-release-state="upcoming">출시예정</button>
+                </div>
+              </div>
 
               <label class="field field--full">
                 <span>게임 제목 *</span>
                 <input type="text" name="title" placeholder="예: 소천세계 (小千世界)" required />
               </label>
 
-              <label class="field field--full">
+              <!-- Ended Webgame: Concept & Dates -->
+              <label class="field field--full" id="conceptFieldWrap" hidden>
+                <span>컨셉 (한 줄 요약) *</span>
+                <input type="text" name="concept" placeholder="예: 12선문 동아시아 항구 느와르 2주 시즌제 웹게임" />
+              </label>
+
+              <label class="field" id="openedAtFieldWrap" hidden>
+                <span id="openedAtLabel">오픈일 *</span>
+                <input type="text" name="openedAt" placeholder="예: 2026.01.10" />
+              </label>
+
+              <label class="field" id="closedAtFieldWrap" hidden>
+                <span>종료일 *</span>
+                <input type="text" name="closedAt" placeholder="예: 2026.01.24" />
+              </label>
+
+              <!-- Standard Card Fields (release & web-live) -->
+              <label class="field" id="statusFieldWrap">
+                <span>상태 배지</span>
+                <input type="text" name="status" placeholder="예: 출시 / 출시예정 / 서비스 중 / 시즌 운영" />
+              </label>
+
+              <label class="field" id="yearFieldWrap">
+                <span>출시 시기 / 연도</span>
+                <input type="text" name="year" placeholder="예: 2026 또는 2026 하반기 예정" />
+              </label>
+
+              <div class="field field--full" id="platformFieldWrap">
+                <span>플랫폼 (Steam · 앱 · 웹 자유 입력)</span>
+                <input type="text" name="platform" placeholder="예: Steam · PC / iOS · Android / Web" />
+                <div class="preset-chips" aria-label="플랫폼 빠른 선택">
+                  <button type="button" class="preset-chip" data-platform-preset="Steam · PC">Steam · PC</button>
+                  <button type="button" class="preset-chip" data-platform-preset="iOS · Android">iOS · Android</button>
+                  <button type="button" class="preset-chip" data-platform-preset="Web">Web</button>
+                  <button type="button" class="preset-chip" data-platform-preset="Steam · Mobile">Steam · Mobile</button>
+                  <button type="button" class="preset-chip" data-platform-preset="Web · Mobile Web">Web · Mobile Web</button>
+                </div>
+              </div>
+
+              <label class="field field--full" id="subtitleFieldWrap">
                 <span>한 줄 부제</span>
                 <input type="text" name="subtitle" placeholder="예: 선협 세계를 걷는 생활 웹게임" />
               </label>
 
-              <label class="field">
-                <span>플랫폼</span>
-                <input type="text" name="platform" placeholder="예: Web · Mobile Web" />
-              </label>
-
-              <label class="field">
-                <span>연도 / 출시 시기</span>
-                <input type="text" name="year" placeholder="예: 2026 또는 2026 하반기 예정" />
-              </label>
-
               <label class="field field--full" id="progressFieldWrap">
-                <span>개발 진행도 (<output id="progressOutput">50</output>%) — 제작 중인 게임에 표시</span>
-                <input type="range" name="progress" min="0" max="100" step="5" value="50" />
+                <span>개발 진행도 (<output id="progressOutput">0</output>%) — 출시예정 카드에만 표시 (0%면 숨김)</span>
+                <input type="range" name="progress" min="0" max="100" step="5" value="0" />
               </label>
 
-              <label class="field field--full">
-                <span>태그 (쉼표로 구분)</span>
-                <input type="text" name="tags" placeholder="예: 웹게임, 타이쿤, 시뮬레이션" />
-              </label>
-
-              <label class="field field--full">
+              <label class="field field--full" id="summaryFieldWrap">
                 <span>카드 요약 설명 *</span>
-                <textarea name="summary" rows="2" placeholder="카드에 표시될 1~2줄 소개" required></textarea>
+                <textarea name="summary" rows="2" placeholder="카드에 표시될 1~2줄 소개"></textarea>
               </label>
 
-              <label class="field field--full">
-                <span>상세 설명 (모달 표시)</span>
-                <textarea name="description" rows="4" placeholder="자세히 보기를 눌렀을 때 보여줄 상세 설명"></textarea>
+              <label class="field field--full" id="tagsFieldWrap">
+                <span>태그 (쉼표로 구분)</span>
+                <input type="text" name="tags" placeholder="예: 타이쿤, 시뮬레이션, 픽셀아트" />
               </label>
 
-              <label class="field field--full">
-                <span>주요 특징 (한 줄에 하나씩)</span>
+              <!-- Direct Play URL (for web-live) -->
+              <label class="field field--full" id="playUrlFieldWrap" hidden>
+                <span>웹게임 플레이 링크 (URL) — 입력 시 '플레이하기 ↗' 기본 버튼 표시</span>
+                <input type="url" name="playUrl" placeholder="https://..." />
+              </label>
+
+              <!-- Multi-Store / Multi-Platform Links -->
+              <div class="field field--full" id="linksFieldWrap">
+                <span id="linksFieldLabel">스토어 · 플레이 링크 (Steam · 앱스토어 · 웹 등 여러 개 추가 가능)</span>
+                <div id="linksEditorList" class="links-editor"></div>
+                <div class="preset-chips" aria-label="링크 빠르게 추가">
+                  <button type="button" class="preset-chip preset-chip--add" data-add-link-preset="Steam" data-add-link-kind="steam">+ Steam</button>
+                  <button type="button" class="preset-chip preset-chip--add" data-add-link-preset="Google Play" data-add-link-kind="googleplay">+ Google Play</button>
+                  <button type="button" class="preset-chip preset-chip--add" data-add-link-preset="App Store" data-add-link-kind="appstore">+ App Store</button>
+                  <button type="button" class="preset-chip preset-chip--add" data-add-link-preset="웹 플레이" data-add-link-kind="web">+ 웹 플레이</button>
+                  <button type="button" class="preset-chip preset-chip--add" data-add-link-preset="관련 링크" data-add-link-kind="other">+ 기타 링크</button>
+                </div>
+              </div>
+
+              <label class="field field--full" id="descriptionFieldWrap">
+                <span>상세 설명 / 회고 (선택 · 클릭 시 모달 표시)</span>
+                <textarea name="description" rows="3" placeholder="자세히 보기를 눌렀을 때 보여줄 상세 설명"></textarea>
+              </label>
+
+              <label class="field field--full" id="highlightsFieldWrap">
+                <span>주요 특징 (한 줄에 하나씩 · 선택)</span>
                 <textarea name="highlights" rows="3" placeholder="특징 1&#10;특징 2&#10;특징 3"></textarea>
               </label>
 
-              <label class="field field--full">
-                <span>대표 이미지 경로 또는 URL</span>
+              <label class="field field--full" id="coverPathFieldWrap">
+                <span>대표 이미지 경로 또는 URL (선택)</span>
                 <input type="text" name="cover" placeholder="assets/covers/my-game.jpg 또는 https://..." />
               </label>
 
-              <div class="field field--full">
+              <div class="field field--full" id="coverUploadFieldWrap">
                 <span>또는 이미지 파일 직접 첨부 (GitHub 발행 시 자동 업로드)</span>
                 <input type="file" id="coverFileInput" accept="image/*" class="file-input" />
                 <div id="coverPreviewWrap" class="cover-preview" hidden>
                   <img id="coverPreviewImg" src="" alt="커버 미리보기" />
                 </div>
               </div>
-
-              <label class="field field--full">
-                <span>플레이 링크 (URL) — 입력 시 '플레이하기' 버튼 활성화</span>
-                <input type="url" name="playUrl" placeholder="https://..." />
-              </label>
-
-              <label class="field">
-                <span>보조 버튼 이름</span>
-                <input type="text" name="secondaryLabel" placeholder="예: 개발 기록 / GitHub" />
-              </label>
-
-              <label class="field">
-                <span>보조 버튼 링크 (URL)</span>
-                <input type="url" name="secondaryUrl" placeholder="https://..." />
-              </label>
             </div>
 
             <div class="admin-form__footer">
