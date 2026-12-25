@@ -243,6 +243,11 @@
           <ul id="modalHighlights" class="highlight-list"></ul>
         </div>
 
+        <div id="modalRatingWrap" class="modal__rating" hidden>
+          <h4 class="modal__subhead">게임물관리위원회 등급분류</h4>
+          <div id="modalRating" class="rating-strip"></div>
+        </div>
+
         <div id="modalTags" class="tag-list"></div>
 
         <div id="modalActions" class="modal__actions"></div>
@@ -401,6 +406,21 @@
               <label class="field field--full" id="highlightsFieldWrap">
                 <span>주요 특징 (한 줄에 하나씩 · 선택)</span>
                 <textarea name="highlights" rows="3" placeholder="특징 1&#10;특징 2&#10;특징 3"></textarea>
+              </label>
+
+              <label class="field" id="ratingGradeFieldWrap">
+                <span>이용등급 (선택)</span>
+                <input type="text" name="ratingGrade" placeholder="예: 전체이용가 / 15세이용가" />
+              </label>
+
+              <label class="field" id="ratingDateFieldWrap">
+                <span>등급분류일자 (선택)</span>
+                <input type="text" name="ratingDate" placeholder="예: 2026.12.21" />
+              </label>
+
+              <label class="field field--full" id="ratingNumberFieldWrap">
+                <span>게등위 등급분류번호 (선택)</span>
+                <input type="text" name="ratingNumber" placeholder="예: 제 GC-SC-NP-261221-005 호" />
               </label>
 
               <label class="field field--full" id="coverPathFieldWrap">

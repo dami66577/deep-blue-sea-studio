@@ -7,8 +7,8 @@
     "aboutTitle": "작지만 오래 남는 세계관을 설계합니다",
     "aboutBody": "검푸른바다는 서사와 시스템의 밀도로 오래 머물고 싶은 세계를 만드는 독립 게임 스튜디오입니다. 모바일 경영·육성 타이쿤 앱게임부터 다인 멀티플레이·시즌제 웹게임까지, 직접 기획하고 개발해 서비스합니다.",
     "representative": "",
-    "businessNumber": "",
-    "email": "",
+    "businessNumber": "630-06-03547",
+    "email": "deepblueseasd@gmail.com",
     "githubUrl": "https://github.com/dami66577",
     "extraLinkLabel": "",
     "extraLinkUrl": "",
@@ -31,6 +31,11 @@
       "platform": "Web",
       "year": "2026",
       "progress": 100,
+      "rating": {
+        "grade": "전체이용가",
+        "number": "제 GC-SC-NP-261221-005 호",
+        "date": "2026.12.21"
+      },
       "tags": ["동양풍", "선협", "전체이용가", "정식 출시"],
       "cover": "",
       "summary": "선문야사 본편 세계관을 남녀노소 누구나 즐길 수 있도록 전체이용가로 정식 출시한 작품입니다.",
