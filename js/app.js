@@ -130,7 +130,52 @@
 
     if (!Array.isArray(g.tags)) g.tags = [];
     if (!Array.isArray(g.highlights)) g.highlights = [];
+    if (Array.isArray(g.seriesItems)) {
+      g.seriesItems = g.seriesItems
+        .map((item) => {
+          if (typeof item === "string") return { name: item.trim(), state: "live" };
+          return {
+            name: String(item?.name || "").trim(),
+            state: item?.state === "upcoming" ? "upcoming" : "live"
+          };
+        })
+        .filter((item) => item.name);
+    } else {
+      g.seriesItems = [];
+    }
     return g;
+  }
+
+  function parseSeriesInput(rawText) {
+    return String(rawText || "")
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const isUpcoming = /\((?:시즌\s*)?예정\)$/.test(line);
+        const name = line.replace(/\s*\((?:시즌\s*)?예정\)$/, "").trim();
+        return { name, state: isUpcoming ? "upcoming" : "live" };
+      })
+      .filter((item) => item.name);
+  }
+
+  function formatSeriesInput(items) {
+    if (!Array.isArray(items) || !items.length) return "";
+    return items
+      .map((item) => (item.state === "upcoming" ? `${item.name} (예정)` : item.name))
+      .join("\n");
+  }
+
+  function renderSeriesChipsHtml(items) {
+    if (!Array.isArray(items) || !items.length) return "";
+    return items
+      .map((item) => {
+        const isUpcoming = item.state === "upcoming";
+        return `<span class="series-chip ${isUpcoming ? "series-chip--upcoming" : ""}">${escapeHtml(item.name)}${
+          isUpcoming ? `<span class="series-chip__note">· 예정</span>` : ""
+        }</span>`;
+      })
+      .join("");
   }
 
   function normalizeData(data) {
@@ -367,6 +412,14 @@
                </div>`
             : "";
 
+        const seriesHtml =
+          Array.isArray(game.seriesItems) && game.seriesItems.length
+            ? `<div class="series-box">
+                 <div class="series-box__label">시리즈 · 시즌 구성</div>
+                 <div class="series-chips">${renderSeriesChipsHtml(game.seriesItems)}</div>
+               </div>`
+            : "";
+
         const tagsHtml =
           Array.isArray(game.tags) && game.tags.length
             ? `<div class="tag-list">${game.tags
@@ -398,6 +451,7 @@
               ${game.summary ? `<p class="game-card__summary">${escapeHtml(game.summary)}</p>` : ""}
 
               ${progressHtml}
+              ${seriesHtml}
               ${tagsHtml}
 
               <div class="game-card__actions">
@@ -526,6 +580,14 @@
       $("#modalProgressFill").style.width = `${Math.max(0, Math.min(100, game.progress))}%`;
     } else {
       progWrap.hidden = true;
+    }
+
+    const seriesWrap = $("#modalSeriesWrap");
+    if (Array.isArray(game.seriesItems) && game.seriesItems.length) {
+      seriesWrap.hidden = false;
+      $("#modalSeries").innerHTML = renderSeriesChipsHtml(game.seriesItems);
+    } else {
+      seriesWrap.hidden = true;
     }
 
     const hlWrap = $("#modalHighlightsWrap");
@@ -715,6 +777,7 @@
     $("#platformFieldWrap").hidden = isWebEnded;
     $("#subtitleFieldWrap").hidden = isWebEnded;
     $("#summaryFieldWrap").hidden = isWebEnded;
+    $("#seriesItemsFieldWrap").hidden = isWebEnded;
     $("#tagsFieldWrap").hidden = isWebEnded;
     $("#playUrlFieldWrap").hidden = !isWebLive;
     $("#highlightsFieldWrap").hidden = isWebEnded;
@@ -779,6 +842,7 @@
     $("#progressOutput").textContent = form.elements.progress.value;
     form.elements.tags.value = (game.tags || []).join(", ");
     form.elements.summary.value = game.summary || "";
+    form.elements.seriesItems.value = formatSeriesInput(game.seriesItems || []);
     form.elements.description.value = game.description || "";
     form.elements.highlights.value = (game.highlights || []).join("\n");
     form.elements.cover.value = game.cover || "";
@@ -1030,7 +1094,13 @@
         if (!game) return;
         const nextState = game.releaseState === "released" ? "upcoming" : "released";
         game.releaseState = nextState;
-        if (!game.status || game.status === "출시" || game.status === "출시예정" || game.status === "개발 중") {
+        if (
+          !game.status ||
+          game.status === "출시" ||
+          game.status === "출시예정" ||
+          game.status === "개발 중" ||
+          game.status === "비공개 테스트 중"
+        ) {
           game.status = nextState === "released" ? "출시" : "출시예정";
         }
         saveDraft();
@@ -1267,6 +1337,7 @@
             .filter(Boolean),
           cover: f.cover.value.trim(),
           summary: f.summary.value.trim(),
+          seriesItems: parseSeriesInput(f.seriesItems.value),
           highlights: f.highlights.value
             .split("\n")
             .map((line) => line.trim())
@@ -1286,6 +1357,7 @@
             .filter(Boolean),
           cover: f.cover.value.trim(),
           summary: f.summary.value.trim(),
+          seriesItems: parseSeriesInput(f.seriesItems.value),
           highlights: f.highlights.value
             .split("\n")
             .map((line) => line.trim())

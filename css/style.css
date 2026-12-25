@@ -692,6 +692,72 @@ button {
   transition: width 0.5s var(--ease);
 }
 
+/* Series / Seasons List inside Cards & Modal */
+.series-box {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.series-box__label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+
+.series-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.series-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--navy);
+}
+
+.series-chip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--live-dot);
+  flex-shrink: 0;
+}
+
+.series-chip--upcoming {
+  background: var(--upcoming-bg);
+  border-color: rgba(154, 120, 61, 0.28);
+  color: var(--upcoming-dot);
+}
+
+.series-chip--upcoming::before {
+  background: var(--upcoming-dot);
+  opacity: 0.7;
+}
+
+.series-chip__note {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.modal__series {
+  margin-bottom: 22px;
+}
+
 /* Tags */
 .tag-list {
   display: flex;
