@@ -3,9 +3,9 @@
     "name": "검푸른바다",
     "englishName": "DEEP BLUE SEA STUDIO",
     "headline": "깊은 상상에서 건져 올린 세계를 만듭니다.",
-    "subheadline": "1인 인디 게임 스튜디오 검푸른바다의 공식 포트폴리오입니다. 지금 바로 즐길 수 있는 웹게임과 새롭게 항해 중인 프로젝트를 기록합니다.",
+    "subheadline": "1인 인디 게임 스튜디오 검푸른바다의 공식 포트폴리오입니다. 정식 출시작과 운영 중인 웹게임, 그리고 항해를 마친 작품의 기록을 한곳에 담았습니다.",
     "aboutTitle": "작지만 오래 남는 세계관을 설계합니다",
-    "aboutBody": "검푸른바다는 텍스트와 시스템의 밀도로 몰입감을 만드는 독립 게임 스튜디오입니다. 브라우저에서 가볍게 접속해 깊이 머물 수 있는 웹게임부터 모바일 시뮬레이션·타이쿤까지, 직접 기획하고 개발해 서비스합니다.",
+    "aboutBody": "검푸른바다는 텍스트와 시스템의 밀도로 몰입감을 만드는 독립 게임 스튜디오입니다. Steam·모바일 앱 타이틀부터 브라우저에서 바로 즐길 수 있는 웹게임까지, 직접 기획하고 개발해 서비스합니다.",
     "representative": "",
     "businessNumber": "",
     "email": "",
@@ -22,14 +22,41 @@
   },
   "games": [
     {
+      "id": "mangye-tycoon",
+      "category": "release",
+      "releaseState": "upcoming",
+      "status": "출시예정",
+      "title": "만계상단 : 이세계 생산 타이쿤",
+      "subtitle": "8대륙 모바일 생산·교역 타이쿤",
+      "platform": "Mobile · Web",
+      "year": "2026 예정",
+      "progress": 45,
+      "tags": ["타이쿤", "생산·교역", "이세계", "경영 시뮬레이션"],
+      "cover": "",
+      "summary": "서로 다른 특산물과 시세를 지닌 8개 대륙을 오가며 공방을 확장하고 교역망을 구축하는 이세계 생산·교역 타이쿤입니다.",
+      "description": "작은 거점 공방에서 시작해 8대륙을 잇는 거대 상단으로 성장시키는 경영 시뮬레이션 게임입니다. 대륙별 자원 수급과 가공 레시피, 항로 시세 변동을 읽어 최적의 생산 라인과 교역 루트를 설계하는 재미에 집중해 개발하고 있습니다.",
+      "highlights": [
+        "8개 대륙별 고유 특산물과 동적 교역 시세",
+        "채집 → 가공 → 운송으로 이어지는 생산 파이프라인",
+        "짧은 세션으로도 성취감을 주는 모바일 최적화 UX"
+      ],
+      "links": [
+        {
+          "label": "개발 기록",
+          "url": "https://github.com/dami66577/mangye-tycoon",
+          "kind": "other"
+        }
+      ]
+    },
+    {
       "id": "sochon-world",
-      "category": "live",
+      "category": "web-live",
+      "status": "서비스 중",
       "title": "소천세계 (小千世界)",
       "subtitle": "선협 세계를 걷는 생활 웹게임",
-      "status": "서비스 중",
-      "progress": 100,
-      "year": "2026",
       "platform": "Web · Mobile Web",
+      "year": "2026",
+      "openedAt": "2026",
       "tags": ["선협", "생활 시뮬레이션", "채집·제작", "물물교역"],
       "cover": "",
       "summary": "화신(化身)이 되어 운무 골짜기를 탐험하고 약초와 광석을 채집하며, 막사에서 제작하고 찻집 상인들과 물물교역을 즐기는 웹게임입니다.",
@@ -40,18 +67,23 @@
         "모바일과 데스크톱 어디서나 가볍게 즐기는 웹 환경"
       ],
       "playUrl": "",
-      "secondaryLabel": "프로젝트 보기",
-      "secondaryUrl": "https://github.com/dami66577/sochon-world"
+      "links": [
+        {
+          "label": "프로젝트 보기",
+          "url": "https://github.com/dami66577/sochon-world",
+          "kind": "other"
+        }
+      ]
     },
     {
       "id": "seonmun-noir-if",
-      "category": "live",
+      "category": "web-live",
+      "status": "시즌 운영",
       "title": "선문야사 : 흑야 IF",
       "subtitle": "12선문 동아시아 항구 느와르 2주 시즌제 웹게임",
-      "status": "시즌 운영",
-      "progress": 100,
-      "year": "2026",
       "platform": "Web",
+      "year": "2026",
+      "openedAt": "2026",
       "tags": ["느와르", "시즌제", "전략·서사", "웹게임"],
       "cover": "",
       "summary": "안개 낀 동아시아 항구 도시를 무대로 12선문이 얽히는 2주 시즌제 웹게임입니다. 선택과 세력 판도가 매 시즌 새로운 결말을 만듭니다.",
@@ -62,30 +94,13 @@
         "세력 간 상호작용과 선택에 따라 달라지는 전개"
       ],
       "playUrl": "",
-      "secondaryLabel": "GitHub",
-      "secondaryUrl": "https://github.com/dami66577/seonmun-noir-if"
-    },
-    {
-      "id": "mangye-tycoon",
-      "category": "dev",
-      "title": "만계상단 : 이세계 생산 타이쿤",
-      "subtitle": "8대륙 모바일 생산·교역 타이쿤",
-      "status": "개발 중",
-      "progress": 45,
-      "year": "2026 — 예정",
-      "platform": "Mobile · Web",
-      "tags": ["타이쿤", "생산·교역", "이세계", "경영 시뮬레이션"],
-      "cover": "",
-      "summary": "서로 다른 특산물과 시세를 지닌 8개 대륙을 오가며 공방을 확장하고 교역망을 구축하는 이세계 생산·교역 타이쿤입니다.",
-      "description": "작은 거점 공방에서 시작해 8대륙을 잇는 거대 상단으로 성장시키는 경영 시뮬레이션 게임입니다. 대륙별 자원 수급과 가공 레시피, 항로 시세 변동을 읽어 최적의 생산 라인과 교역 루트를 설계하는 재미에 집중해 개발하고 있습니다.",
-      "highlights": [
-        "8개 대륙별 고유 특산물과 동적 교역 시세",
-        "채집 → 가공 → 운송으로 이어지는 생산 파이프라인",
-        "짧은 세션으로도 성취감을 주는 모바일 최적화 UX"
-      ],
-      "playUrl": "",
-      "secondaryLabel": "개발 기록",
-      "secondaryUrl": "https://github.com/dami66577/mangye-tycoon"
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/dami66577/seonmun-noir-if",
+          "kind": "other"
+        }
+      ]
     }
   ]
 }
