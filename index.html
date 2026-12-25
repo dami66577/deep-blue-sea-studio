@@ -233,6 +233,11 @@
           <div class="progress-bar"><div id="modalProgressFill" class="progress-bar__fill"></div></div>
         </div>
 
+        <div id="modalSeriesWrap" class="modal__series" hidden>
+          <h4 class="modal__subhead">시리즈 · 시즌 구성</h4>
+          <div id="modalSeries" class="series-chips"></div>
+        </div>
+
         <div id="modalHighlightsWrap" class="modal__highlights" hidden>
           <h4 class="modal__subhead">주요 특징</h4>
           <ul id="modalHighlights" class="highlight-list"></ul>
@@ -357,6 +362,11 @@
               <label class="field field--full" id="summaryFieldWrap">
                 <span>카드 요약 설명 *</span>
                 <textarea name="summary" rows="2" placeholder="카드에 표시될 1~2줄 소개"></textarea>
+              </label>
+
+              <label class="field field--full" id="seriesItemsFieldWrap">
+                <span>시리즈 · 시즌 구성 (선택 · 한 줄에 하나씩, 예정작은 끝에 (예정) 표기)</span>
+                <textarea name="seriesItems" rows="3" placeholder="등불의 계절 시네룸&#10;윤슬의 도시 리르벨&#10;첫 불의 정원 메리엔 (예정)"></textarea>
               </label>
 
               <label class="field field--full" id="tagsFieldWrap">
